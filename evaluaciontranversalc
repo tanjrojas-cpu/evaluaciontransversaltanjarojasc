@@ -1,0 +1,129 @@
+# --- Datos iniciales ---
+planes = {
+    'F001': ['Plan Básico', 'mensual', 1, False, False, 'libre'],
+    'F002': ['Plan Full', 'mensual', 1, True, True, 'libre'],
+    'F003': ['Plan Estudiante', 'trimestral', 3, False, True, 'tarde'],
+    'F004': ['Plan Senior', 'trimestral', 3, True, False, 'mañana'],
+    'F005': ['Plan Anual Pro', 'anual', 12, True, True, 'libre'],
+    'F006': ['Plan Nocturno', 'mensual', 1, False, True, 'noche'],
+}
+
+inscripciones = {
+    'F001': [14990, 30],
+    'F002': [22990, 10],
+    'F003': [39990, 0],
+    'F004': [35990, 6],
+    'F005': [159990, 2],
+    'F006': [18990, 15],
+}
+
+
+def val_codigo(codigo): return codigo.strip() != "" and codigo.upper() not in [k.upper() for k in planes.keys()]
+def val_nombre(nombre): return nombre.strip() != ""
+def val_tipo(tipo): return tipo.lower() in ['mensual', 'trimestral', 'anual']
+def val_duracion(d): return isinstance(d, int) and d > 0
+def val_acceso(s): return s.lower() in ['s', 'n']
+def val_clases(s): return s.lower() in ['s', 'n']
+def val_horario(h): return h.strip() != ""
+def val_precio(p): return isinstance(p, int) and p > 0
+def val_cupos(c): return isinstance(c, int) and c >= 0
+
+
+def cupos_tipo(tipo):
+    total = 0
+    tipo_buscado = tipo.lower()
+    for codigo, info in planes.items():
+        if info[1].lower() == tipo_buscado:
+            total += inscripciones[codigo][1]
+    print(f"El total de cupos disponibles es: {total}")
+
+def busqueda_precio(p_min, p_max):
+    resultados = []
+    for cod, datos in inscripciones.items():
+        precio = datos[0]
+        cupos = datos[1]
+        if p_min <= precio <= p_max and cupos > 0:
+            nombre = planes[cod][0]
+            resultados.append(f"{nombre}--{cod}")
+    
+    if not resultados:
+        print("No hay planes en ese rango de precios.")
+    else:
+        resultados.sort()
+        print(f"Los planes encontrados son: {resultados}")
+
+def actualizar_precio(codigo, nuevo_precio):
+    # Validación case-insensitive
+    for k in inscripciones.keys():
+        if k.upper() == codigo.upper():
+            inscripciones[k][0] = nuevo_precio
+            return True
+    return False
+
+def agregar_plan(codigo, nombre, tipo, duracion, piscina, clases, horario, precio, cupos):
+    if codigo.upper() in [k.upper() for k in planes.keys()]:
+        return False
+    planes[codigo] = [nombre, tipo, duracion, piscina == 's', clases == 's', horario]
+    inscripciones[codigo] = [precio, cupos]
+    return True
+
+def eliminar_plan(codigo):
+    for k in list(planes.keys()):
+        if k.upper() == codigo.upper():
+            del planes[k]
+            del inscripciones[k]
+            return True
+    return False
+
+
+def menu():
+    while True:
+        print("\n========== MENÚ PRINCIPAL ==========")
+        print("1. Cupos por tipo de plan\n2. Búsqueda de planes por rango de precio")
+        print("3. Actualizar precio de plan\n4. Agregar plan\n5. Eliminar plan\n6. Salir")
+        print("=====================================")
+        opc = input("Ingrese opción: ")
+        
+        if opc == '1':
+            t = input("Ingrese tipo de plan a consultar: ")
+            cupos_tipo(t)
+        elif opc == '2':
+            try:
+                p_min = int(input("Ingrese precio mínimo: "))
+                p_max = int(input("Ingrese precio máximo: "))
+                busqueda_precio(p_min, p_max)
+            except ValueError:
+                print("Debe ingresar valores enteros")
+        elif opc == '3':
+            while True:
+                cod = input("Ingrese código del plan: ")
+                pre = int(input("Ingrese nuevo precio: "))
+                if actualizar_precio(cod, pre): print("Precio actualizado")
+                else: print("El código no existe")
+                if input("¿Desea actualizar otro precio (s/n)?: ").lower() != 's': break
+        elif opc == '4':
+            # Implementación breve de recolección de datos para opción 4
+            try:
+                cod = input("Código: "); nom = input("Nombre: "); tip = input("Tipo: ")
+                dur = int(input("Duración: ")); pis = input("Piscina (s/n): ")
+                cla = input("Clases (s/n): "); hor = input("Horario: ")
+                pre = int(input("Precio: ")); cup = int(input("Cupos: "))
+                
+                if all([val_codigo(cod), val_nombre(nom), val_tipo(tip), val_duracion(dur), 
+                        val_acceso(pis), val_clases(cla), val_horario(hor), val_precio(pre), val_cupos(cup)]):
+                    if agregar_plan(cod, nom, tip, dur, pis, cla, hor, pre, cup): print("Plan agregado")
+                    else: print("El código ya existe")
+                else: print("Error en validación de datos")
+            except: print("Error: datos inválidos")
+        elif opc == '5':
+            cod = input("Ingrese código del plan a eliminar: ")
+            if eliminar_plan(cod): print("Plan eliminado")
+            else: print("El código no existe")
+        elif opc == '6':
+            print("Programa finalizado.")
+            break
+        else:
+            print("Debe seleccionar una opción válida")
+
+if __name__ == "__main__":
+    menu()
